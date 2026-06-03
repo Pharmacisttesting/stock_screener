@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Discount Stock Screener - 88.6% Down from High</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+            border-bottom: 2px solid #e94560;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #e94560;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            font-size: 1.1rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label {
+            color: #fff;
+            font-weight: 500;
+        }
+
+        input[type="number"], select {
+            padding: 10px 15px;
+            border: 2px solid #e94560;
+            border-radius: 5px;
+            background: #0f3460;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        button {
+            padding: 12px 30px;
+            background: #e94560;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #ff6b6b;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(233, 69, 96, 0.1);
+            border: 2px solid #e94560;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e94560;
+        }
+
+        .stat-label {
+            color: #a0a0a0;
+            margin-top: 5px;
+        }
+
+        .table-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #e94560;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(233, 69, 96, 0.2);
+        }
+
+        .stock-symbol {
+            font-weight: bold;
+            color: #4ecca3;
+            font-size: 1.1rem;
+        }
+
+        .stock-name {
+            color: #a0a0a0;
+            font-size: 0.9rem;
+        }
+
+        .price {
+            font-weight: bold;
+        }
+
+        .discount {
+            color: #e94560;
+            font-weight: bold;
+        }
+
+        .volume {
+            color: #4ecca3;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+            color: #a0a0a0;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: #e94560;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: rgba(233, 69, 96, 0.2);
+            border: 2px solid #e94560;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            color: #ff6b6b;
+        }
+
+        .refresh-info {
+            text-align: center;
+            color: #a0a0a0;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📉 Deep Discount Stock Screener</h1>
+            <p class="subtitle">Finding stocks down 88.6% or more from their 52-week highs</p>
+        </header>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="discountThreshold">Minimum Discount (%):</label>
+                <input type="number" id="discountThreshold" value="88.6" min="50" max="99" step="0.1">
+            </div>
+            <div class="control-group">
+                <label for="minVolume">Min Volume:</label>
+                <input type="number" id="minVolume" value="100000" min="0" step="10000">
+            </div>
+            <div class="control-group">
+                <label for="sortBy">Sort By:</label>
+                <select id="sortBy">
+                    <option value="discount-desc">Highest Discount</option>
+                    <option value="discount-asc">Lowest Discount</option>
+                    <option value="price-asc">Lowest Price</option>
+                    <option value="price-desc">Highest Price</option>
+                    <option value="volume-desc">Highest Volume</option>
+                    <option value="symbol">Symbol (A-Z)</option>
+                </select>
+            </div>
+            <button id="scanBtn" onclick="scanStocks()">🔍 Scan Stocks</button>
+        </div>
+
+        <div class="stats-bar" id="statsBar" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-value" id="totalStocks">0</div>
+                <div class="stat-label">Stocks Found</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avgDiscount">0%</div>
+                <div class="stat-label">Average Discount</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="maxDiscount">0%</div>
+                <div class="stat-label">Maximum Discount</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="lastUpdated">-</div>
+                <div class="stat-label">Last Updated</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Symbol</th>
+                        <th>Company Name</th>
+                        <th>Current Price</th>
+                        <th>52W High</th>
+                        <th>Discount from High</th>
+                        <th>Volume</th>
+                        <th>Market Cap</th>
+                    </tr>
+                </thead>
+                <tbody id="stockTableBody">
+                    <tr>
+                        <td colspan="7" class="loading">
+                            <p>Click "Scan Stocks" to find deep discount opportunities</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="refresh-info">
+            ⚠️ Data is simulated for demonstration. In production, connect to a real stock API (Alpha Vantage, Finnhub, Yahoo Finance, etc.)
+        </p>
+    </div>
+
+    <script>
+        // Simulated stock data - In production, replace with real API calls
+        const simulatedStocks = [
+            { symbol: "DWAC", name: "Digital World Acquisition Corp", price: 15.23, high52w: 175.00, volume: 2500000, marketCap: "520M" },
+            { symbol: "BBBY", name: "Bed Bath & Beyond Inc", price: 0.28, high52w: 30.14, volume: 15000000, marketCap: "25M" },
+            { symbol: "CVNA", name: "Carvana Co", price: 8.45, high52w: 376.83, volume: 8500000, marketCap: "1.8B" },
+            { symbol: "PTON", name: "Peloton Interactive Inc", price: 5.12, high52w: 129.70, volume: 12000000, marketCap: "1.9B" },
+            { symbol: "ROKU", name: "Roku Inc", price: 48.50, high52w: 490.76, volume: 6200000, marketCap: "6.8B" },
+            { symbol: "ZM", name: "Zoom Video Communications", price: 68.20, high52w: 588.84, volume: 4100000, marketCap: "21B" },
+            { symbol: "PYPL", name: "PayPal Holdings Inc", price: 58.30, high52w: 308.53, volume: 9800000, marketCap: "62B" },
+            { symbol: "SNAP", name: "Snap Inc", price: 9.15, high52w: 83.34, volume: 18000000, marketCap: "15B" },
+            { symbol: "COIN", name: "Coinbase Global Inc", price: 52.40, high52w: 429.54, volume: 7500000, marketCap: "13B" },
+            { symbol: "HOOD", name: "Robinhood Markets Inc", price: 8.90, high52w: 85.00, volume: 11000000, marketCap: "7.8B" },
+            { symbol: "RIVN", name: "Rivian Automotive Inc", price: 11.25, high52w: 179.47, volume: 14000000, marketCap: "11B" },
+            { symbol: "LCID", name: "Lucid Group Inc", price: 3.45, high52w: 57.75, volume: 22000000, marketCap: "7.2B" },
+            { symbol: "UPST", name: "Upstart Holdings Inc", price: 12.80, high52w: 401.49, volume: 5600000, marketCap: "1.1B" },
+            { symbol: "AFRM", name: "Affirm Holdings Inc", price: 18.50, high52w: 176.65, volume: 8900000, marketCap: "5.8B" },
+            { symbol: "SQ", name: "Block Inc", price: 58.90, high52w: 289.23, volume: 7200000, marketCap: "35B" },
+            { symbol: "SHOP", name: "Shopify Inc", price: 48.20, high52w: 1762.92, volume: 5400000, marketCap: "62B" },
+            { symbol: "TDOC", name: "Teladoc Health Inc", price: 12.30, high52w: 308.00, volume: 4800000, marketCap: "2B" },
+            { symbol: "DKNG", name: "DraftKings Inc", price: 18.75, high52w: 64.58, volume: 9100000, marketCap: "8.5B" },
+            { symbol: "PENN", name: "Penn Entertainment Inc", price: 15.60, high52w: 85.29, volume: 3200000, marketCap: "2.5B" },
+            { symbol: "MRNA", name: "Moderna Inc", price: 85.40, high52w: 497.77, volume: 6700000, marketCap: "33B" }
+        ];
+
+        function calculateDiscount(currentPrice, high52w) {
+            return ((high52w - currentPrice) / high52w * 100).toFixed(2);
+        }
+
+        function formatCurrency(value) {
+            return '$' + value.toFixed(2);
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000000) {
+                return (num / 1000000000).toFixed(2) + 'B';
+            } else if (num >= 1000000) {
+                return (num / 1000000).toFixed(2) + 'M';
+            } else if (num >= 1000) {
+                return (num / 1000).toFixed(2) + 'K';
+            }
+            return num.toString();
+        }
+
+        async function scanStocks() {
+            const scanBtn = document.getElementById('scanBtn');
+            const tableBody = document.getElementById('stockTableBody');
+            const statsBar = document.getElementById('statsBar');
+            
+            const discountThreshold = parseFloat(document.getElementById('discountThreshold').value);
+            const minVolume = parseInt(document.getElementById('minVolume').value);
+            const sortBy = document.getElementById('sortBy').value;
+
+            // Show loading state
+            scanBtn.disabled = true;
+            scanBtn.innerHTML = '<div class="spinner" style="width: 20px; height: 20px; display: inline-block; margin-right: 10px;"></div> Scanning...';
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="loading">
+                        <div class="spinner"></div>
+                        <p>Scanning for deep discount stocks...</p>
+                    </td>
+                </tr>
+            `;
+            statsBar.style.display = 'none';
+
+            // Simulate API delay
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            try {
+                // Filter stocks based on criteria
+                let filteredStocks = simulatedStocks.filter(stock => {
+                    const discount = calculateDiscount(stock.price, stock.high52w);
+                    return parseFloat(discount) >= discountThreshold && stock.volume >= minVolume;
+                });
+
+                // Sort stocks
+                filteredStocks.sort((a, b) => {
+                    const discountA = parseFloat(calculateDiscount(a.price, a.high52w));
+                    const discountB = parseFloat(calculateDiscount(b.price, b.high52w));
+
+                    switch (sortBy) {
+                        case 'discount-desc':
+                            return discountB - discountA;
+                        case 'discount-asc':
+                            return discountA - discountB;
+                        case 'price-asc':
+                            return a.price - b.price;
+                        case 'price-desc':
+                            return b.price - a.price;
+                        case 'volume-desc':
+                            return b.volume - a.volume;
+                        case 'symbol':
+                            return a.symbol.localeCompare(b.symbol);
+                        default:
+                            return discountB - discountA;
+                    }
+                });
+
+                // Update stats
+                if (filteredStocks.length > 0) {
+                    const discounts = filteredStocks.map(s => parseFloat(calculateDiscount(s.price, s.high52w)));
+                    const avgDiscount = (discounts.reduce((a, b) => a + b, 0) / discounts.length).toFixed(2);
+                    const maxDiscount = Math.max(...discounts).toFixed(2);
+
+                    document.getElementById('totalStocks').textContent = filteredStocks.length;
+                    document.getElementById('avgDiscount').textContent = avgDiscount + '%';
+                    document.getElementById('maxDiscount').textContent = maxDiscount + '%';
+                    document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+                    statsBar.style.display = 'grid';
+                }
+
+                // Render table
+                if (filteredStocks.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="loading">
+                                <p>No stocks found matching your criteria. Try lowering the discount threshold or minimum volume.</p>
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    tableBody.innerHTML = filteredStocks.map(stock => {
+                        const discount = calculateDiscount(stock.price, stock.high52w);
+                        return `
+                            <tr>
+                                <td>
+                                    <div class="stock-symbol">${stock.symbol}</div>
+                                </td>
+                                <td>
+                                    <div class="stock-name">${stock.name}</div>
+                                </td>
+                                <td class="price">${formatCurrency(stock.price)}</td>
+                                <td>${formatCurrency(stock.high52w)}</td>
+                                <td class="discount">-${discount}%</td>
+                                <td class="volume">${formatNumber(stock.volume)}</td>
+                                <td>${stock.marketCap}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+            } catch (error) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="error">
+                            <p>Error scanning stocks: ${error.message}</p>
+                        </td>
+                    </tr>
+                `;
+            } finally {
+                scanBtn.disabled = false;
+                scanBtn.innerHTML = '🔍 Scan Stocks';
+            }
+        }
+
+        // Auto-scan on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            scanStocks();
+        });
+    </script>
+</body>
+</html>
